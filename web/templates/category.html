@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category_name.capitalize() }} Catalog | GADA ELECTRONICS{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    
+    <div class="p-4 p-md-5 mb-4 rounded-4 bg-white shadow-sm border-start border-warning border-5">
+        <div class="row align-items-center justify-content-between g-3">
+            <div class="col-md-6">
+                <span class="text-uppercase tracking-wider text-muted small fw-bold">Live Database Catalog</span>
+                <h1 class="display-5 fw-bold text-dark mb-0">{{ category_name.capitalize() }} Showcase</h1>
+            </div>
+            
+            <div class="col-md-5">
+                <form class="d-flex shadow-sm rounded-pill overflow-hidden bg-light border p-1" method="GET" action="{{ url_for('category', category_name=category_name) }}">
+                    <input class="form-control border-0 bg-transparent px-3" type="search" name="search" placeholder="Search catalog hardware..." aria-label="Search" value="{{ request.args.get('search', '') }}">
+                    <button class="btn btn-warning rounded-pill px-4 fw-bold text-dark" type="submit">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 bg-white p-3 rounded-3 shadow-sm">
+        <div class="d-flex align-items-center">
+            <span class="text-secondary small fw-bold me-3 text-uppercase"><i class="fa-solid fa-arrow-down-wide-short me-1"></i> Order Metrics:</span>
+            <div class="btn-group rounded-3 overflow-hidden border" role="group">
+                <a href="{{ url_for('category', category_name=category_name, sort='price') }}" class="btn btn-sm btn-light px-3 {% if request.args.get('sort') == 'price' %}active bg-dark text-white fw-bold{% endif %}">Price</a>
+                <a href="{{ url_for('category', category_name=category_name, sort='delivery') }}" class="btn btn-sm btn-light px-3 {% if request.args.get('sort') == 'delivery' %}active bg-dark text-white fw-bold{% endif %}">Delivery Time</a>
+                <a href="{{ url_for('category', category_name=category_name, sort='bestselling') }}" class="btn btn-sm btn-light px-3 {% if request.args.get('sort') == 'bestselling' %}active bg-dark text-white fw-bold{% endif %}">Best Selling</a>
+                <a href="{{ url_for('category', category_name=category_name, sort='new') }}" class="btn btn-sm btn-light px-3 {% if request.args.get('sort') == 'new' %}active bg-dark text-white fw-bold{% endif %}">New Arrivals</a>
+            </div>
+        </div>
+        
+        <button class="btn btn-outline-dark btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#filterModal">
+            <i class="fa-solid fa-sliders me-1"></i> Multi-Filter Parameters
+        </button>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for product in products %}
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden product-card transition-all bg-white">
+                
+                <div class="position-relative bg-light py-4 text-center border-bottom border-light">
+                    {% if product.Discount and product.Discount > 0 %}
+                        <span class="position-absolute top-0 start-0 badge bg-danger m-3 px-2.5 py-1.5 rounded-pill fw-bold">-{{ product.Discount }}% Off</span>
+                    {% endif %}
+                    
+                    <i class="fa-solid fa-plug-circle-bolt fa-4x text-secondary opacity-25 my-3"></i>
+                </div>
+                
+                <div class="card-body p-4 d-flex flex-column">
+                    <h5 class="card-title fw-bold text-dark mb-1 fs-5">{{ product.Name }}</h5>
+                    <p class="text-muted small mb-3">Product Token Identifier: <span class="font-monospace">#{{ product.Product_ID }}</span></p>
+                    
+                    <div class="d-flex align-items-baseline mb-3 mt-auto">
+                        <span class="fs-3 fw-bold text-success">${{ '%.2f' | format(product.Price) }}</span>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between p-2.5 bg-light rounded-3 mb-3 small">
+                        <span class="text-muted"><i class="fa-solid fa-warehouse me-1"></i> Warehouse Status:</span>
+                        {% if product.Adjusted_Quantity and product.Adjusted_Quantity > 0 %}
+                            <span class="badge bg-success-subtle text-success fw-bold rounded-pill">{{ product.Adjusted_Quantity }} Units Left</span>
+                        {% else %}
+                            <span class="badge bg-danger-subtle text-danger fw-bold rounded-pill">Out of Stock</span>
+                        {% endif %}
+                    </div>
+
+                    <a href="/products/{{ product.Product_ID }}" class="btn btn-warning w-100 py-2 fw-bold text-dark rounded-pill shadow-sm mt-2">
+                        <i class="fa-solid fa-circle-info me-1"></i> View Hardware Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <i class="fa-solid fa-boxes-ghost fa-3x text-muted opacity-50 mb-3"></i>
+            <h4 class="text-secondary fw-bold">No Products Tracked Here</h4>
+            <p class="text-muted">No items match your search or filter requirements inside this relational category mapping.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .product-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.1) !important; }
+</style>
+{% endblock %}      

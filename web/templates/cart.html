@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Cart | GADA ELECTRONICS{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white p-4 p-md-5">
+        
+        <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+            <h2 class="fw-bold text-dark m-0 d-flex align-items-center">
+                <i class="fa-solid fa-basket-shopping text-warning me-3"></i>Your Shopping Cart
+            </h2>
+            <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill fw-semibold">
+                {{ cart_items|length if cart_items else 0 }} Items Selected
+            </span>
+        </div>
+
+        {% if not cart_items %}
+        <div class="text-center py-5 my-3">
+            <div class="bg-light d-inline-block rounded-circle p-4 mb-4 text-muted">
+                <i class="fa-solid fa-cart-arrow-down fa-3x"></i>
+            </div>
+            <h4 class="fw-bold text-secondary mb-2">Your cart is feeling incredibly light!</h4>
+            <p class="text-muted mb-4 max-w-md mx-auto">It looks like you haven't added any high-end appliances or premium tech gear to your checkout session yet.</p>
+            <a href="/" class="btn btn-warning btn-md px-4 py-2 rounded-pill fw-bold text-dark shadow-sm transition-all hover-up">
+                <i class="fa-solid fa-arrow-left me-2"></i>Explore Live Store Deals
+            </a>
+        </div>
+        {% else %}
+        
+        <div class="table-responsive">
+            <table class="table table-hover align-middle custom-cart-table">
+                <thead class="table-light text-secondary small text-uppercase tracking-wider">
+                    <tr>
+                        <th scope="col" class="py-3 ps-3 text-center" style="width: 70px;">#</th>
+                        <th scope="col" class="py-3">Selected Item Description</th>
+                        <th scope="col" class="py-3 text-center">Unit Price</th>
+                        <th scope="col" class="py-3 text-center" style="width: 120px;">Quantity</th>
+                        <th scope="col" class="py-3 text-end">Subtotal Price</th>
+                        <th scope="col" class="py-3 text-center" style="width: 100px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    {% for item in cart_items %}
+                    <tr>
+                        <td class="text-center ps-3">
+                            <span class="fw-bold text-muted small bg-light rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+                                {{ loop.index }}
+                            </span>
+                        </td>
+                        
+                        <td>
+                            <div class="fw-bold text-dark fs-5 mb-0">{{ item.Name }}</div>
+                            <small class="text-muted d-block font-monospace">SKU: #{{ item.Product_ID }}</small>
+                        </td>
+                        
+                        <td class="text-center fw-semibold text-secondary">
+                            ${{ '%.2f' | format(item.Price) }}
+                        </td>
+                        
+                        <td class="text-center">
+                            <span class="badge bg-light text-dark border border-secondary-subtle px-3 py-2 fs-6 rounded-3 fw-bold w-100">
+                                {{ item.Quantity }}
+                            </span>
+                        </td>
+                        
+                        <td class="text-end fw-bold text-dark fs-6 pe-2">
+                            ${{ '%.2f' | format(item.Price * item.Quantity) }}
+                        </td>
+                        
+                        <td class="text-center">
+                            <form action="/cart/{{ session['cart_id'] }}" method="POST" class="m-0">
+                                <input type="hidden" name="product_id" value="{{ item.Product_ID }}">
+                                <input type="hidden" name="action" value="remove">
+                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1 d-inline-flex align-items-center transition-all">
+                                    <i class="fa-solid fa-trash-can me-1.5 small"></i> Remove
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row justify-content-end align-items-center mt-4 pt-4 border-top g-3">
+            <div class="col-md-5 text-end">
+                <div class="mb-4 d-flex align-items-center justify-content-end">
+                    <span class="text-muted fs-5 me-3 fw-medium">Estimated Order Total:</span>
+                    <span id="total-price" class="fs-1 fw-black text-success tracking-tight animate-pulse">$0.00</span>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="/" class="btn btn-light border-secondary-subtle btn-lg rounded-pill fw-bold fs-6 px-4 py-2.5 text-secondary hover-bg-dark">
+                        <i class="fa-solid fa-bag-shopping me-2"></i>Keep Browsing
+                    </a>
+                    <a href="/checkout" class="btn btn-warning btn-lg rounded-pill fw-bold fs-6 px-5 py-2.5 text-dark shadow-sm transition-all hover-up">
+                        Proceed to Secure Checkout <i class="fa-solid fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+    </div>
+</div>
+
+<style>
+    .fw-black { font-weight: 800; }
+    .tracking-tight { letter-spacing: -1px; }
+    .custom-cart-table tbody tr { transition: background-color 0.2s ease; }
+    .custom-cart-table tbody tr:hover { background-color: #fdfcfe; }
+    .hover-up { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .hover-up:hover { transform: translateY(-2px); box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15) !important; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    var total = 0;
+    var prices = document.querySelectorAll('td:nth-child(5)');
+    prices.forEach(price => {
+        total += parseFloat(price.innerText.slice(1));
+    });
+    document.getElementById('total-price').innerText = '$' + total.toFixed(2);
+</script>
+{% endblock %}
